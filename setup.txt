@@ -1,0 +1,135 @@
+TECHswap - Complete Setup Instructions (Windows PowerShell)
+
+============================================================
+0) Prerequisites (install once)
+============================================================
+
+0.1 Install Node.js (LTS)
+- Download and install Node.js LTS from the official site (includes npm)
+- After install, open a NEW PowerShell and confirm:
+
+node -v
+npm -v
+
+0.2 Install Git (optional but recommended)
+
+git --version
+
+0.3 Install Expo CLI (run once)
+
+npm i -g expo
+
+============================================================
+1) Supabase setup (required: database is Supabase Postgres)
+============================================================
+
+1.1 Create a Supabase project
+- In Supabase dashboard: create a new project
+
+1.2 Get the Postgres connection string
+- In Supabase dashboard: Project Settings -> Database -> Connection string
+- Copy the URI style connection string (it starts with: postgres://...)
+
+IMPORTANT:
+- Use the DIRECT connection string (not a pooled one) if available for best compatibility.
+
+============================================================
+2) Backend setup (Node + Express)
+============================================================
+
+2.1 Open PowerShell and go to the project root
+(Replace the path if your folder is different)
+
+cd "C:\Users\ADMIN\Desktop\Techswap"
+
+2.2 Install backend dependencies
+
+cd backend
+npm install
+
+2.3 Create backend environment variables
+
+New-Item -ItemType File -Path .env -Force | Out-Null
+notepad .env
+
+Paste EXACTLY and set real values:
+
+PORT=4000
+SUPABASE_DB_URL=<PASTE_YOUR_SUPABASE_POSTGRES_CONNECTION_STRING_HERE>
+JWT_SECRET=<PUT_A_LONG_RANDOM_SECRET_HERE>
+
+Save and close Notepad.
+
+2.4 Start the backend
+
+npm start
+
+Expected output:
+- TECHswap API running on port 4000
+
+2.5 Default seeded admin (auto-created if no admins exist)
+- username: admin
+- password: Admin@123
+
+============================================================
+3) Frontend setup (Expo + React Native + NativeWind)
+============================================================
+
+3.1 Open a SECOND PowerShell window (keep backend running)
+
+cd "C:\Users\ADMIN\Desktop\Techswap\frontend"
+npm install
+
+3.2 Start the Expo app
+
+npx expo start
+
+3.3 Run on device
+- Install “Expo Go” on your phone
+- Scan the QR code shown by Expo
+
+IMPORTANT FOR LOCALHOST:
+If you run the app on a REAL PHONE, the phone cannot reach your PC using "localhost".
+In that case:
+1) Find your PC LAN IP (example: 192.168.1.50)
+   ipconfig
+2) Edit this file and replace localhost with your IP:
+   frontend\src\services\api.js
+   const API_BASE = 'http://192.168.1.50:4000/api';
+
+============================================================
+4) How to verify the MVP works (end-to-end)
+============================================================
+
+4.1 Login as admin
+- Open app -> Login
+- Use: admin / Admin@123
+
+4.2 Publish a new live price (admin only)
+- Home -> Go to Admin Panel
+- Enter Buy/Sell -> Publish
+- All connected users should update LIVE (Socket.IO push)
+
+4.3 Reports
+- Home -> View Reports
+- Switch between DAILY / MONTHLY / YEARLY
+- If there were no price changes in the period, app shows: "No entries found"
+
+============================================================
+5) Creating users (admin-only, enforced server-side)
+============================================================
+
+Admins can create new users via backend API:
+- Max 5 ADMIN accounts total
+- Max 20 EMPLOYEE accounts total
+
+You can create users by calling the register endpoint with the admin token:
+POST http://192.168.29.85:4000/api/auth/register
+Body: { "username": "...", "password": "...", "role": "EMPLOYEE" }
+
+============================================================
+6) Stop servers
+============================================================
+
+Press Ctrl + C in each PowerShell window.
+
